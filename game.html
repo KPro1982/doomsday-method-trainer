@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doomsday Game</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="game.css">
+</head>
+<body>
+    <a href="index.html" class="back-btn">← Back to Home</a>
+    
+    <div class="game-container">
+        <div class="game-header">
+            <div class="game-title">
+                <h1>🎮 Doomsday Game</h1>
+                <p class="game-subtitle">Use arrow keys: ← = Not Doomsday | → = Doomsday • Year: 2025</p>
+            </div>
+            <div class="game-stats">
+                <div class="stat-inline">
+                    <span class="stat-label">Mode:</span>
+                    <button class="btn btn-small btn-mode" id="modeToggle">Easy</button>
+                </div>
+                <div class="stat-inline">
+                    <span class="stat-label">Score:</span>
+                    <span class="stat-value" id="score">0</span>
+                </div>
+                <div class="stat-inline">
+                    <span class="stat-label">Lives:</span>
+                    <span class="stat-value" id="lives">❤️❤️❤️</span>
+                </div>
+                <div class="stat-inline">
+                    <span class="stat-label">Level:</span>
+                    <span class="stat-value" id="level">1</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="gameArea" class="game-area">
+            <div class="lane lane-left">
+                <div class="lane-label">← NOT DOOMSDAY</div>
+            </div>
+            <div class="lane lane-right">
+                <div class="lane-label">→ DOOMSDAY</div>
+            </div>
+            
+            <!-- Start screen -->
+            <div id="startScreen" class="overlay-screen">
+                <div class="screen-content">
+                    <h2>🗓️ Ready to Play?</h2>
+                    <p>Dates will fall from the top!</p>
+                    <p><strong>Press ←</strong> if it's NOT a doomsday</p>
+                    <p><strong>Press →</strong> if it IS a doomsday</p>
+                    <div style="margin: 1.5rem 0;">
+                        <label style="display: flex; align-items: center; justify-content: center; gap: 1rem; cursor: pointer;">
+                            <span style="font-size: 1.1rem; font-weight: bold;">Difficulty:</span>
+                            <select id="difficultySelect" style="padding: 0.5rem 1rem; font-size: 1rem; border-radius: 8px; background: var(--bg-light); color: var(--text); border: 2px solid var(--border);">
+                                <option value="easy">Easy (12 basic doomsdays)</option>
+                                <option value="hard">Hard (all weekly dates)</option>
+                            </select>
+                        </label>
+                    </div>
+                    <p style="margin-top: 1rem; color: var(--text-muted); font-size: 0.85rem;">
+                        <strong>Easy:</strong> 4/4, 6/6, 8/8, 10/10, 12/12, 5/9, 9/5, 7/11, 11/7, 3/14, 1/3, 2/28<br>
+                        <strong>Hard:</strong> All dates on the same weekday (every 7 days)
+                    </p>
+                    <button class="btn btn-primary btn-large" id="startBtn">Start Game</button>
+                </div>
+            </div>
+            
+            <!-- Game over screen -->
+            <div id="gameOverScreen" class="overlay-screen" style="display: none;">
+                <div class="screen-content">
+                    <h2>🎮 Game Over!</h2>
+                    <p>Final Score: <span class="highlight" id="finalScore">0</span></p>
+                    <p>Level Reached: <span class="highlight" id="finalLevel">1</span></p>
+                    <button class="btn btn-primary btn-large" id="restartBtn">Play Again</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-reference">
+            <button class="btn btn-secondary btn-small" id="toggleRef">Show/Hide Reference</button>
+            <div id="refContent" style="display: none; margin-top: 1rem;">
+                <h4>Quick Reference (2025 - Friday Doomsdays)</h4>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;"><strong>Easy Mode - Basic Doomsdays:</strong></p>
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; font-size: 0.85rem; margin-bottom: 1rem;">
+                    <div><strong>1/3</strong> Jan 3</div>
+                    <div><strong>2/28</strong> Feb 28</div>
+                    <div><strong>3/14</strong> Mar 14</div>
+                    <div><strong>4/4</strong> Apr 4</div>
+                    <div><strong>5/9</strong> May 9</div>
+                    <div><strong>6/6</strong> Jun 6</div>
+                    <div><strong>7/11</strong> Jul 11</div>
+                    <div><strong>8/8</strong> Aug 8</div>
+                    <div><strong>9/5</strong> Sep 5</div>
+                    <div><strong>10/10</strong> Oct 10</div>
+                    <div><strong>11/7</strong> Nov 7</div>
+                    <div><strong>12/12</strong> Dec 12</div>
+                </div>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;"><strong>Hard Mode:</strong> All Fridays in 2025 (every 7 days from basic doomsdays)</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
+

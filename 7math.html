@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7 Math Training</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a href="index.html" class="back-btn">← Back to Home</a>
+    
+    <div class="training-container">
+        <div class="training-header">
+            <h1>➗ 7 Math Training</h1>
+            <p class="subtitle">Master modular arithmetic (mod 7) for doomsday calculations</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="score">0</div>
+                <div class="stat-label">Correct</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="total">0</div>
+                <div class="stat-label">Total</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="streak">0</div>
+                <div class="stat-label">Streak</div>
+            </div>
+        </div>
+
+        <div class="training-area">
+            <div class="question-box">
+                <div class="question" id="question">Loading...</div>
+                <input type="number" id="answerInput" class="answer-input" placeholder="Enter answer" autofocus>
+                <button class="btn btn-success" id="submitBtn">Submit</button>
+                <div id="feedback"></div>
+            </div>
+
+            <div style="text-align: center;">
+                <button class="btn btn-primary" id="nextBtn" style="display: none;">Next Question</button>
+            </div>
+        </div>
+
+        <div class="reference-card">
+            <h4>📚 Mod 7 Reference</h4>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem;">
+                Modulo 7 gives the remainder when dividing by 7. Examples: 15 mod 7 = 1, 23 mod 7 = 2, 7 mod 7 = 0
+            </p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; font-size: 0.9rem;">
+                <div>
+                    <strong>Days:</strong> 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+                </div>
+                <div>
+                    <strong>Quick:</strong> Subtract 7 repeatedly until you get 0-6
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="7math.js"></script>
+</body>
+</html>
+
