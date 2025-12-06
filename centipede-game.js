@@ -43,6 +43,34 @@ function generateAllDoomsdays() {
     return uniqueDoomsdays;
 }
 
+// Get doomsdays for a specific month (for hard mode)
+function getDoomsdaysForMonth(month) {
+    const allDoomsdays = generateAllDoomsdays();
+    return allDoomsdays.filter(d => d.month === month);
+}
+
+// Pick a random unused month for hard mode
+function pickRandomMonth() {
+    const availableMonths = [];
+    for (let i = 1; i <= 12; i++) {
+        if (!hardModeUsedMonths.includes(i)) {
+            availableMonths.push(i);
+        }
+    }
+    
+    // If all months used, reset
+    if (availableMonths.length === 0) {
+        hardModeUsedMonths = [];
+        for (let i = 1; i <= 12; i++) {
+            availableMonths.push(i);
+        }
+    }
+    
+    const selectedMonth = availableMonths[Math.floor(Math.random() * availableMonths.length)];
+    hardModeUsedMonths.push(selectedMonth);
+    return selectedMonth;
+}
+
 let CURRENT_DOOMSDAYS = BASIC_DOOMSDAYS;
 let difficulty = 'easy';
 
@@ -57,6 +85,11 @@ const SEGMENT_SIZE = 50;
 let GRID_COLS = 14; // Will be calculated dynamically
 let GRID_ROWS = 12; // Will be calculated dynamically
 let wrongAnswerCount = 0;
+
+// Hard mode state
+let hardModeCurrentMonth = null; // Currently active month in hard mode
+let hardModeUsedMonths = []; // Months already used
+let hardModeCorrectCount = 0; // Count of correct answers in current month
 
 // DOM elements
 const gameArea = document.getElementById('gameArea');
@@ -82,7 +115,16 @@ function init() {
 function toggleDifficulty() {
     if (!gameRunning) return;
     difficulty = difficulty === 'easy' ? 'hard' : 'easy';
-    CURRENT_DOOMSDAYS = difficulty === 'easy' ? BASIC_DOOMSDAYS : generateAllDoomsdays();
+    
+    if (difficulty === 'hard') {
+        hardModeUsedMonths = [];
+        hardModeCurrentMonth = pickRandomMonth();
+        CURRENT_DOOMSDAYS = getDoomsdaysForMonth(hardModeCurrentMonth);
+    } else {
+        hardModeCurrentMonth = null;
+        CURRENT_DOOMSDAYS = BASIC_DOOMSDAYS;
+    }
+    
     modeToggleBtn.textContent = difficulty === 'easy' ? 'Easy' : 'Hard';
     modeToggleBtn.style.background = difficulty === 'easy' ? 'var(--success)' : 'var(--danger)';
 }
@@ -93,6 +135,7 @@ function startGame() {
     wave = 1;
     gameRunning = true;
     wrongAnswerCount = 0;
+    direction = 1; // Reset direction to move right at start
     
     // Calculate grid size based on actual game area dimensions
     const gameAreaRect = gameArea.getBoundingClientRect();
@@ -100,7 +143,18 @@ function startGame() {
     GRID_ROWS = Math.floor(gameAreaRect.height / SEGMENT_SIZE);
     
     difficulty = difficultySelect.value;
-    CURRENT_DOOMSDAYS = difficulty === 'easy' ? BASIC_DOOMSDAYS : generateAllDoomsdays();
+    
+    // Initialize hard mode with a random month
+    if (difficulty === 'hard') {
+        hardModeUsedMonths = []; // Reset used months
+        hardModeCorrectCount = 0; // Reset correct count
+        hardModeCurrentMonth = pickRandomMonth();
+        CURRENT_DOOMSDAYS = getDoomsdaysForMonth(hardModeCurrentMonth);
+    } else {
+        hardModeCurrentMonth = null;
+        hardModeCorrectCount = 0;
+        CURRENT_DOOMSDAYS = BASIC_DOOMSDAYS;
+    }
     
     modeToggleBtn.textContent = difficulty === 'easy' ? 'Easy' : 'Hard';
     modeToggleBtn.style.background = difficulty === 'easy' ? 'var(--success)' : 'var(--danger)';
@@ -130,14 +184,16 @@ function restartGame() {
 function spawnCentipede(segmentCount) {
     centipede = [];
     
-    // Start from left edge moving right
-    const startX = 0;
-    const startY = 0;
+    // Start at top row, centered horizontally
+    let startX = Math.floor(GRID_COLS / 2) - Math.floor(segmentCount / 2);
+    // Ensure startX is not negative and centipede doesn't overflow right edge
+    startX = Math.max(0, Math.min(startX, GRID_COLS - segmentCount));
+    const startY = 0; // Top row
     
     for (let i = 0; i < segmentCount; i++) {
         const dateObj = generateRandomDate();
         const segment = {
-            x: startX + i, // Start from left, go right
+            x: startX + i, // Start from center horizontally, go right
             y: startY,
             dateObj: dateObj,
             isDoomsday: isDoomsdayDate(dateObj),
@@ -169,7 +225,14 @@ function generateRandomDate() {
     if (useDoomsday) {
         return CURRENT_DOOMSDAYS[Math.floor(Math.random() * CURRENT_DOOMSDAYS.length)];
     } else {
-        const month = Math.floor(Math.random() * 12) + 1;
+        // In hard mode, generate non-doomsday dates only from the current month
+        let month;
+        if (difficulty === 'hard' && hardModeCurrentMonth !== null) {
+            month = hardModeCurrentMonth;
+        } else {
+            month = Math.floor(Math.random() * 12) + 1;
+        }
+        
         const maxDay = DAYS_IN_MONTH[month - 1];
         let day;
         let attempts = 0;
@@ -212,46 +275,43 @@ function gameLoop() {
 function moveCentipede() {
     if (centipede.length === 0) return;
     
-    // Move each segment to the position of the one before it
-    for (let i = centipede.length - 1; i > 0; i--) {
-        centipede[i].x = centipede[i - 1].x;
-        centipede[i].y = centipede[i - 1].y;
-        updateSegmentPosition(centipede[i]);
-    }
-    
-    // Move the head
     const head = centipede[0];
+    
+    // Store all positions before moving
+    const oldPositions = centipede.map(seg => ({ x: seg.x, y: seg.y }));
+    
+    // Calculate new head position
     let newX = head.x + direction;
     
     // Check if we've hit the edge or about to go out of bounds
     if (newX < 0 || newX >= GRID_COLS) {
-        // At the edge - reverse direction, move down, AND move in new direction
-        direction *= -1; // Reverse direction
+        // At the edge - move down and reverse direction
         head.y += 1; // Move down one row
-        
-        // Move one step in the NEW direction (not just stay at edge)
-        if (newX < 0) {
-            // Was moving left, hit left edge, now move right
-            head.x = 0 + direction; // Start moving right from left edge
-        } else {
-            // Was moving right, hit right edge, now move left
-            head.x = (GRID_COLS - 1) + direction; // Start moving left from right edge
-        }
-        
-        // Make sure we don't go out of bounds after the adjustment
-        head.x = Math.max(0, Math.min(GRID_COLS - 1, head.x));
         
         // Check if reached bottom - GAME OVER!
         if (head.y >= GRID_ROWS) {
             endGame();
             return;
         }
+        
+        // Reverse direction
+        direction *= -1;
+        
+        // Move one step inward in the new direction (instead of staying at edge)
+        head.x = head.x + direction;
     } else {
         // Normal horizontal movement
         head.x = newX;
     }
     
     updateSegmentPosition(head);
+    
+    // Move each body segment to follow the trail (use old positions)
+    for (let i = 1; i < centipede.length; i++) {
+        centipede[i].x = oldPositions[i - 1].x;
+        centipede[i].y = oldPositions[i - 1].y;
+        updateSegmentPosition(centipede[i]);
+    }
 }
 
 function updateSegmentPosition(segment) {
@@ -281,10 +341,46 @@ function answerHead(userAnswer) {
         score += 10 * wave;
         head.element.classList.add('exploding');
         
+        // Track correct answer in hard mode
+        if (difficulty === 'hard') {
+            hardModeCorrectCount++;
+            
+            // After 3 correct answers, switch month and replace a segment
+            if (hardModeCorrectCount >= 3) {
+                hardModeCorrectCount = 0; // Reset counter
+                
+                setTimeout(() => {
+                    if (centipede.length > 0) {
+                        // Switch to a different month
+                        hardModeCurrentMonth = pickRandomMonth();
+                        CURRENT_DOOMSDAYS = getDoomsdaysForMonth(hardModeCurrentMonth);
+                        
+                        // Replace a random segment with a new date from new month
+                        const randomIndex = Math.floor(Math.random() * centipede.length);
+                        const segmentToReplace = centipede[randomIndex];
+                        
+                        // Generate new date from new month
+                        const newDateObj = generateRandomDate();
+                        
+                        segmentToReplace.dateObj = newDateObj;
+                        segmentToReplace.isDoomsday = isDoomsdayDate(newDateObj);
+                        segmentToReplace.element.textContent = newDateObj.display;
+                        
+                        // Add visual feedback
+                        segmentToReplace.element.classList.add('new-segment');
+                        setTimeout(() => {
+                            segmentToReplace.element.classList.remove('new-segment');
+                        }, 500);
+                    }
+                }, 350); // Slightly after head removal
+            }
+        }
+        
         setTimeout(() => {
             if (head.element && head.element.parentNode) {
                 head.element.remove();
             }
+            
             centipede.shift(); // Remove head
             
             // Update the new head
@@ -295,6 +391,8 @@ function answerHead(userAnswer) {
                 // Centipede destroyed! Spawn new one
                 wave++;
                 updateStats();
+                // Reset direction to move right for new centipede
+                direction = 1;
                 // Each wave adds 2 more segments: wave 1 = 5, wave 2 = 7, wave 3 = 9, etc.
                 const newSegmentCount = 5 + (wave - 1) * 2;
                 spawnCentipede(newSegmentCount);
