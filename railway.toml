@@ -2,6 +2,7 @@
 builder = "nixpacks"
 
 [deploy]
-startCommand = "npx serve -s . -l $PORT"
+startCommand = "npx serve . -l $PORT"
 restartPolicyType = "always"
+
 

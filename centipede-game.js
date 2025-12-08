@@ -322,11 +322,19 @@ function updateSegmentPosition(segment) {
 }
 
 function handleKeyPress(e) {
-    if (!gameRunning || centipede.length === 0) return;
+    // Debug logging for control testing
+    console.log('Key pressed:', e.key, 'Game running:', gameRunning, 'Centipede length:', centipede.length);
+    
+    if (!gameRunning || centipede.length === 0) {
+        console.log('Key press ignored - game not running or no centipede');
+        return;
+    }
     
     if (e.key === 'ArrowLeft') {
+        console.log('ArrowLeft: Answering "Not Doomsday"');
         answerHead(false); // Not a doomsday
     } else if (e.key === 'ArrowRight') {
+        console.log('ArrowRight: Answering "Is Doomsday"');
         answerHead(true); // Is a doomsday
     }
 }
@@ -336,6 +344,13 @@ function answerHead(userAnswer) {
     
     const head = centipede[0];
     const correct = (userAnswer === head.isDoomsday);
+    
+    console.log('answerHead called:', {
+        userAnswer,
+        headDate: head.dateObj.display,
+        isDoomsday: head.isDoomsday,
+        correct
+    });
     
     if (correct) {
         score += 10 * wave;
