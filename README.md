@@ -83,6 +83,31 @@ The algorithm involves three main steps:
 - No frameworks or dependencies
 - Works offline once loaded
 
+### Git Workflow
+This project uses a **development branch workflow**:
+
+1. **Development Branch**: All new changes should be made on the `development` branch
+2. **Master Branch**: Production-ready code only
+3. **Merge Process**: When ready to release, use the merge script to:
+   - Merge development into master
+   - Automatically increment version by 0.1
+   - Update the release date
+
+**To merge and bump version:**
+```powershell
+# Make sure you're on development branch with all changes committed
+git checkout development
+
+# Run the merge script
+.\merge-to-master.ps1
+
+# Push the changes
+git push origin master
+
+# Switch back to development for next iteration
+git checkout development
+```
+
 ### File Structure
 ```
 ├── index.html          # Main landing page (compact design)
